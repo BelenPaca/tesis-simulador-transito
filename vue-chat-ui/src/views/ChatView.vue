@@ -131,10 +131,13 @@
               </div>
               <div class="model-badge-container">
                 <span class="model-badge-name">{{ selectedModel }}</span>
-                <span class="model-badge-status">● En línea</span>
+                <span class="model-badge-status">● {{ isFallbackActive ? 'Respaldo activo' : 'En línea' }}</span>
               </div>
               <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0;">
-                Implementa <strong>Gemini 3.1 Flash Lite</strong>, un modelo multimodal de última generación optimizado para entregar respuestas con latencia ultra reducida, alta comprensión de lenguaje natural y procesamiento contextual especializado.
+                Implementa <strong>{{ formatModelDisplayName(selectedModel) }}</strong>, un modelo multimodal de última generación optimizado para entregar respuestas con latencia reducida, alta comprensión de lenguaje natural y procesamiento contextual especializado.
+              </p>
+              <p v-if="fallbackModels.length > 1" style="font-size: 12px; color: var(--text-secondary); margin: 10px 0 0 0; opacity: 0.9;">
+                <strong>Respaldo automático:</strong> {{ fallbackModels.join(' → ') }}
               </p>
             </div>
 
@@ -379,7 +382,7 @@
       
       <!-- Bottom left: Settings, Return home, and footer -->
       <div class="sidebar-footer">
-        <div class="settings-anchor">
+        <div class="settings-anchor" ref="settingsAnchorRef">
           <!-- Popover Dropdown Menu (Gemini Style) -->
           <transition name="pop-up">
             <div v-if="showSettingsMenu" class="gemini-popover-menu" @click.stop @mouseleave="showThemeSubmenu = false">
@@ -519,27 +522,23 @@
       <div class="top-bar">
         <div class="top-bar-left">
           <div class="left-nav-stack">
-            <div class="has-custom-tooltip">
-              <button class="nav-icon-btn sidebar-toggle-btn" @click="toggleSidebar" aria-label="Historial de conversaciones">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="nav-pill-wrapper sidebar-toggle-wrapper">
+              <button class="nav-pill-btn sidebar-toggle-btn" @click="toggleSidebar" aria-label="Historial de conversaciones">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect width="18" height="18" x="3" y="3" rx="3" />
                   <path d="M9 3v18" />
                 </svg>
+                <span class="nav-pill-label">Historial</span>
               </button>
-              <div class="custom-tooltip-pill tooltip-right">
-                Historial de conversaciones
-              </div>
             </div>
-            <div class="has-custom-tooltip">
-              <button class="nav-icon-btn normativa-toggle-btn" @click="toggleRightPanel('legal')" aria-label="Normativa oficial">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="nav-pill-wrapper">
+              <button class="nav-pill-btn normativa-toggle-btn" @click="toggleRightPanel('legal')" aria-label="Normativa legal">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                 </svg>
+                <span class="nav-pill-label">Normativa legal</span>
               </button>
-              <div class="custom-tooltip-pill tooltip-right">
-                Normativa oficial
-              </div>
             </div>
           </div>
           <div class="mobile-brand-info" @click="goToHome" title="Ir al Inicio">
@@ -999,7 +998,7 @@
 </template>
 
 <script>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { API_BASE_URL, GOOGLE_CLIENT_ID } from '../config.js';
 import carrosLogo from '../assets/carros.png';
@@ -1060,7 +1059,91 @@ export default {
     const showModelModal = ref(false);
     const showLegalModal = ref(false);
     const showSuccessClearModal = ref(false);
+    const settingsAnchorRef = ref(null);
     const selectedModel = ref('gemini-3.1-flash-lite');
+    const configuredModel = ref('gemini-3.1-flash-lite');
+    const fallbackModels = ref(['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash']);
+    const isFallbackActive = ref(false);
+
+    function formatModelDisplayName(modelId) {
+      if (!modelId) return 'Gemini Flash Lite';
+      return String(modelId)
+        .split('-')
+        .map(part => part ? part.charAt(0).toUpperCase() + part.slice(1) : '')
+        .join(' ');
+    }
+
+    async function loadModelInfo() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/model-info`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.configuredModel) configuredModel.value = data.configuredModel;
+        if (data.activeModel) selectedModel.value = data.activeModel;
+        if (Array.isArray(data.fallbackModels) && data.fallbackModels.length > 0) {
+          fallbackModels.value = data.fallbackModels;
+        }
+        isFallbackActive.value = Boolean(data.isFallbackActive);
+      } catch (e) {
+        // Silencioso: conserva el modelo por defecto si aún no responde el backend
+      }
+    }
+
+    function formatSseErrorMessage(rawData) {
+      let code = '';
+      let rawText = '';
+      if (rawData) {
+        try {
+          const parsed = JSON.parse(rawData);
+          code = String(parsed.code || '').trim();
+          rawText = String(parsed.message || rawData);
+        } catch (e) {
+          rawText = String(rawData);
+        }
+      }
+      if (!code || code === 'UNKNOWN') {
+        const match = rawText.match(/\b(400|401|403|404|408|429|500|502|503|504)\b/);
+        if (match) code = match[1];
+      }
+      const lower = rawText.toLowerCase();
+      if (code === '503' || lower.includes('high demand') || lower.includes('overloaded') || lower.includes('unavailable')) {
+        return '⚠️ **Alta demanda en el modelo de IA (Error 503):** Los servidores de Google presentan saturación temporal en este momento. Intenta nuevamente en unos segundos.';
+      }
+      if (code === '429' || lower.includes('quota') || lower.includes('resource_exhausted') || lower.includes('rate limit')) {
+        return '⚠️ **Límite de consultas alcanzado (Error 429):** Se alcanzó la cuota temporal de peticiones del modelo de IA. Espera un momento e inténtalo de nuevo.';
+      }
+      if (code === '404' || lower.includes('not found')) {
+        return '⚠️ **Modelo no disponible (Error 404):** El modelo de IA configurado no se encuentra disponible temporalmente.';
+      }
+      if (code === '401' || code === '403' || lower.includes('api key') || lower.includes('permission')) {
+        return `⚠️ **Error de autenticación con el proveedor de IA (Error ${code || '403'}):** Verifica la clave o los permisos del servicio.`;
+      }
+      if (code === '500' || code === '502' || code === '504' || code === '408' || lower.includes('timeout')) {
+        return `⚠️ **Interrupción temporal del servidor (Error ${code || '504'}):** El servidor tardó demasiado en responder o presentó un fallo momentáneo. Intenta nuevamente.`;
+      }
+      if (code) {
+        return `⚠️ **No se pudo completar la consulta (Error ${code}):** Ocurrió una intermitencia con el servicio de IA. Por favor intenta nuevamente.`;
+      }
+      return '⚠️ **Intermitencia al procesar la respuesta:** No se pudo completar la consulta en este momento. Por favor intenta nuevamente.';
+    }
+
+    function handleGlobalPointerDown(event) {
+      if (showSettingsMenu.value && settingsAnchorRef.value && !settingsAnchorRef.value.contains(event.target)) {
+        showSettingsMenu.value = false;
+        showThemeSubmenu.value = false;
+      }
+      if (showUserMenu.value && event.target && !event.target.closest('.user-profile-logged')) {
+        showUserMenu.value = false;
+      }
+    }
+
+    function handleGlobalKeyDown(event) {
+      if (event.key === 'Escape') {
+        showSettingsMenu.value = false;
+        showThemeSubmenu.value = false;
+        showUserMenu.value = false;
+      }
+    }
     const isCloudEnvironment = computed(() => {
       if (typeof window === 'undefined') return false;
       const host = window.location.hostname;
@@ -1343,11 +1426,15 @@ export default {
         showGuestBanner.value = true;
       }
 
-      window.addEventListener('click', () => {
-        showSettingsMenu.value = false;
-        showThemeSubmenu.value = false;
-        showUserMenu.value = false;
-      });
+      loadModelInfo();
+
+      document.addEventListener('pointerdown', handleGlobalPointerDown, true);
+      document.addEventListener('keydown', handleGlobalKeyDown);
+    });
+
+    onBeforeUnmount(() => {
+      document.removeEventListener('pointerdown', handleGlobalPointerDown, true);
+      document.removeEventListener('keydown', handleGlobalKeyDown);
     });
 
     // ─── API FETCHING ────────────────────────────────────────────────────────
@@ -1772,6 +1859,8 @@ export default {
         const decoder = new TextDecoder();
         let buffer = '';
         let currentEvent = '';
+        let sseErrorReceived = false;
+        let sseErrorMessage = '';
 
         // Micro-despachador ultra rápido (4-5ms) para escritura viva fluida sin frenar la velocidad
         const tokenQueue = [];
@@ -1822,9 +1911,15 @@ export default {
                   const decodedChunk = new TextDecoder('utf-8').decode(bytes);
                   pushTokens(decodedChunk);
                 } catch (e) {}
+              } else if (currentEvent === 'model') {
+                if (data) {
+                  selectedModel.value = data;
+                  isFallbackActive.value = Boolean(configuredModel.value && data.toLowerCase() !== configuredModel.value.toLowerCase());
+                }
               } else if (currentEvent === 'error') {
                 console.error('SSE Error recibido:', data);
-                pushTokens('\n\n⚠️ *Nota:* Hubo una intermitencia momentánea al procesar la respuesta. Por favor envía tu pregunta nuevamente.');
+                sseErrorReceived = true;
+                sseErrorMessage = formatSseErrorMessage(data);
               }
             }
           }
@@ -1835,7 +1930,17 @@ export default {
           await new Promise(r => setTimeout(r, 10));
         }
 
-        if (streamingContent.value) {
+        if (sseErrorReceived) {
+          const combinedContent = streamingContent.value
+            ? `${streamingContent.value}\n\n${sseErrorMessage}`
+            : sseErrorMessage;
+          localMessages.value[convId].push({
+            role: 'assistant',
+            content: combinedContent,
+            isError: true,
+            retryPrompt: text
+          });
+        } else if (streamingContent.value) {
           localMessages.value[convId].push({
             role: 'assistant',
             content: streamingContent.value
@@ -1859,9 +1964,12 @@ export default {
         }
       } catch (e) {
         console.error(e);
+        const errMsg = (e && e.message && e.message.startsWith('HTTP '))
+          ? formatSseErrorMessage(e.message)
+          : '❌ **Error de conexión temporal con el servidor:** Verifica tu conexión a internet o intenta nuevamente.';
         localMessages.value[convId].push({
           role: 'assistant',
-          content: '❌ Error de conexión temporal con el servidor.',
+          content: errMsg,
           isError: true,
           retryPrompt: text
         });
@@ -2260,7 +2368,9 @@ export default {
 
     function openModelModal() {
       showSettingsMenu.value = false;
+      showThemeSubmenu.value = false;
       showModelModal.value = true;
+      loadModelInfo();
     }
 
     function openLegalModal() {
@@ -2351,7 +2461,7 @@ export default {
     return {
       currentUser, showGuestBanner, showLoginModal, showUserMenu, openLoginModal, dismissGuestBanner, logoutUser, goToHome,
       conversations, allConvsList, activeConversationId, currentMessages, inputMessage, isStreaming, streamingContent,
-      chatArea, selectedModel, isCloudEnvironment, weatherData, trafficAlerts, suggestedQuestions, isDarkMode,
+      chatArea, selectedModel, configuredModel, fallbackModels, isFallbackActive, formatModelDisplayName, settingsAnchorRef, isCloudEnvironment, weatherData, trafficAlerts, suggestedQuestions, isDarkMode,
       showDeleteModal, showConfirmClearAllModal, isClearingHistory, convToDelete, weatherLocationName, isLocatingWeather,
       weatherCondition, fetchWeather, isSidebarCollapsed, isRightPanelOpen, rightPanelTab,
       isDeletingSingle, deletingConvId, toggleSidebar, toggleRightPanel, closeRightPanel, onSuggestionClick,
