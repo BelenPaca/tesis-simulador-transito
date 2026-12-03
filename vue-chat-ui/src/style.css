@@ -1942,7 +1942,7 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* TUERCA FLOTANTE (ESQUINA INFERIOR IZQUIERDA CUANDO EL HISTORIAL ESTÁ CERRADO) */
+/* TUERCA FLOTANTE (ESQUINA INFERIOR IZQUIERDA EN ESCRITORIO CUANDO EL HISTORIAL ESTÁ CERRADO) */
 .floating-settings-anchor {
   position: fixed;
   left: 24px;
@@ -1960,24 +1960,42 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
+.input-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 800px;
+  width: 100%;
+  margin: 8px auto 0 auto;
+  padding-left: 2px;
+  box-sizing: border-box;
+}
+.input-footer-row .disclaimer {
+  margin: 0;
+  padding-left: 2px;
+  width: auto;
+}
+.input-inline-settings {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+}
+.inline-settings-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
 @media (min-width: 1025px) {
   .sidebar:not(.is-collapsed) ~ .floating-settings-anchor {
     display: none !important;
   }
 }
 @media (max-width: 1024px) {
-  .sidebar.mobile-open ~ .floating-settings-anchor {
+  .floating-settings-anchor {
     display: none !important;
   }
-  .floating-settings-anchor {
-    left: 14px;
-    bottom: 96px;
-  }
-}
-@media (max-width: 640px) {
-  .floating-settings-anchor {
-    left: 10px;
-    bottom: 84px;
+  .input-inline-settings {
+    display: inline-flex;
   }
 }
 
