@@ -131,13 +131,10 @@
               </div>
               <div class="model-badge-container">
                 <span class="model-badge-name">{{ selectedModel }}</span>
-                <span class="model-badge-status">● {{ isFallbackActive ? 'Respaldo activo' : 'En línea' }}</span>
+                <span class="model-badge-status">● En línea</span>
               </div>
               <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0;">
                 Implementa <strong>{{ formatModelDisplayName(selectedModel) }}</strong>, un modelo multimodal de última generación optimizado para entregar respuestas con latencia reducida, alta comprensión de lenguaje natural y procesamiento contextual especializado.
-              </p>
-              <p v-if="fallbackModels.length > 1" style="font-size: 12px; color: var(--text-secondary); margin: 10px 0 0 0; opacity: 0.9;">
-                <strong>Respaldo automático:</strong> {{ fallbackModels.join(' → ') }}
               </p>
             </div>
 
@@ -1060,9 +1057,9 @@ export default {
     const showLegalModal = ref(false);
     const showSuccessClearModal = ref(false);
     const settingsAnchorRef = ref(null);
-    const selectedModel = ref('gemini-3.1-flash-lite');
-    const configuredModel = ref('gemini-3.1-flash-lite');
-    const fallbackModels = ref(['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash']);
+    const selectedModel = ref('gemini-3.5-flash-lite');
+    const configuredModel = ref('gemini-3.5-flash-lite');
+    const fallbackModels = ref(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']);
     const isFallbackActive = ref(false);
 
     function formatModelDisplayName(modelId) {
