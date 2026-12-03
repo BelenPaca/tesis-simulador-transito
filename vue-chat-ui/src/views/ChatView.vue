@@ -380,113 +380,9 @@
       <!-- Bottom left: Settings, Return home, and footer -->
       <div class="sidebar-footer">
         <div class="settings-anchor" ref="settingsAnchorRef">
-          <!-- Popover Dropdown Menu (Gemini Style) -->
-          <transition name="pop-up">
-            <div v-if="showSettingsMenu" class="gemini-popover-menu" @click.stop @mouseleave="showThemeSubmenu = false">
-              <!-- Item 1: Actividad -->
-              <div class="gemini-menu-item" @click="openActivityModal" @mouseenter="showThemeSubmenu = false">
-                <span class="menu-icon-svg">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                </span>
-                <span class="menu-label">Actividad</span>
-              </div>
-
-              <!-- Item 2: Tema (con submenú interactivo y clic directo para desplegar/seleccionar) -->
-              <div class="gemini-menu-item has-submenu" @click.stop="showThemeSubmenu = !showThemeSubmenu" @mouseenter="showThemeSubmenu = true" @mouseleave="showThemeSubmenu = false">
-                <div class="menu-item-row">
-                  <span class="menu-icon-svg">
-                    <svg v-if="!isDarkMode" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="5"></circle>
-                      <line x1="12" y1="1" x2="12" y2="3"></line>
-                      <line x1="12" y1="21" x2="12" y2="23"></line>
-                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                      <line x1="1" y1="12" x2="3" y2="12"></line>
-                      <line x1="21" y1="12" x2="23" y2="12"></line>
-                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                  </span>
-                  <span class="menu-label">Tema</span>
-                  <span class="menu-badge-val">{{ isDarkMode ? 'Oscuro' : 'Claro' }}</span>
-                  <span class="menu-arrow" :class="{ 'is-open': showThemeSubmenu }">▶</span>
-                </div>
-                <!-- Submenú de Tema -->
-                <transition name="fade">
-                  <div v-if="showThemeSubmenu" class="gemini-submenu" @click.stop>
-                    <div class="gemini-submenu-item" :class="{ 'is-selected': !isDarkMode }" @click="isDarkMode = false; showThemeSubmenu = false">
-                      <span style="display:flex; align-items:center; gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <circle cx="12" cy="12" r="5"></circle>
-                          <line x1="12" y1="1" x2="12" y2="3"></line>
-                          <line x1="12" y1="21" x2="12" y2="23"></line>
-                          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                          <line x1="1" y1="12" x2="3" y2="12"></line>
-                          <line x1="21" y1="12" x2="23" y2="12"></line>
-                          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                        Claro
-                      </span>
-                      <span v-if="!isDarkMode" class="check-mark">✓</span>
-                    </div>
-                    <div class="gemini-submenu-item" :class="{ 'is-selected': isDarkMode }" @click="isDarkMode = true; showThemeSubmenu = false">
-                      <span style="display:flex; align-items:center; gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                        Oscuro
-                      </span>
-                      <span v-if="isDarkMode" class="check-mark">✓</span>
-                    </div>
-                  </div>
-                </transition>
-              </div>
-
-              <!-- Item 3: Información del Modelo -->
-              <div class="gemini-menu-item" @click="openModelModal" @mouseenter="showThemeSubmenu = false">
-                <span class="menu-icon-svg">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                    <rect x="9" y="9" width="6" height="6"></rect>
-                    <line x1="9" y1="1" x2="9" y2="4"></line>
-                    <line x1="15" y1="1" x2="15" y2="4"></line>
-                    <line x1="9" y1="20" x2="9" y2="23"></line>
-                    <line x1="15" y1="20" x2="15" y2="23"></line>
-                    <line x1="20" y1="9" x2="23" y2="9"></line>
-                    <line x1="20" y1="14" x2="23" y2="14"></line>
-                    <line x1="1" y1="9" x2="4" y2="9"></line>
-                    <line x1="1" y1="14" x2="4" y2="14"></line>
-                  </svg>
-                </span>
-                <span class="menu-label">Información del Modelo</span>
-              </div>
-
-              <div class="gemini-menu-divider"></div>
-
-              <!-- Item 5: Ubicación y Clima Único (sin redundancia) -->
-              <div class="gemini-menu-item location-item" @click="fetchWeather" @mouseenter="showThemeSubmenu = false" title="Clic para actualizar clima y ubicación">
-                <span class="location-dot">●</span>
-                <div class="location-text-col">
-                  <span class="location-name">
-                    {{ weatherData ? Math.round(weatherData.temperature) + '°C · ' : '' }}{{ weatherLocationName }}
-                  </span>
-                  <span class="location-sub">{{ weatherCondition.label || 'Detectado vía IP / GPS' }}</span>
-                </div>
-              </div>
-            </div>
-          </transition>
-
           <div class="sidebar-footer-row">
             <div class="settings-gear-container" :class="{ 'menu-open': showSettingsMenu }">
-              <button class="settings-gear-circle-btn" :class="{ active: showSettingsMenu }" @click.stop="showSettingsMenu = !showSettingsMenu" aria-label="Ajustes">
+              <button class="settings-gear-circle-btn" :class="{ active: showSettingsMenu }" @click.stop="toggleSettingsMenu($event)" aria-label="Ajustes">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3"></circle>
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -991,6 +887,125 @@
       <div v-if="isRightPanelOpen" class="panel-backdrop-overlay" @click="closeRightPanel"></div>
     </transition>
 
+    <!-- Tuerca flotante en esquina inferior izquierda cuando el historial está cerrado (Estilo Gemini) -->
+    <div v-if="!isRightPanelOpen" class="floating-settings-anchor">
+      <div class="settings-gear-container" :class="{ 'menu-open': showSettingsMenu }">
+        <button class="settings-gear-circle-btn floating-settings-btn" :class="{ active: showSettingsMenu }" @click.stop="toggleSettingsMenu($event)" aria-label="Ajustes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <div class="settings-tooltip-pill">
+          Ajustes
+        </div>
+      </div>
+    </div>
+
+    <!-- Popover único global de Ajustes (funciona con historial abierto o cerrado sin recortes) -->
+    <transition name="pop-up">
+      <div v-if="showSettingsMenu" ref="settingsMenuRef" class="gemini-popover-menu gemini-popover-fixed" :style="settingsMenuStyle" @click.stop @mouseleave="showThemeSubmenu = false">
+        <!-- Item 1: Actividad -->
+        <div class="gemini-menu-item" @click="openActivityModal" @mouseenter="showThemeSubmenu = false">
+          <span class="menu-icon-svg">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+          <span class="menu-label">Actividad</span>
+        </div>
+
+        <!-- Item 2: Tema -->
+        <div class="gemini-menu-item has-submenu" @click.stop="showThemeSubmenu = !showThemeSubmenu" @mouseenter="showThemeSubmenu = true" @mouseleave="showThemeSubmenu = false">
+          <div class="menu-item-row">
+            <span class="menu-icon-svg">
+              <svg v-if="!isDarkMode" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </span>
+            <span class="menu-label">Tema</span>
+            <span class="menu-badge-val">{{ isDarkMode ? 'Oscuro' : 'Claro' }}</span>
+            <span class="menu-arrow" :class="{ 'is-open': showThemeSubmenu }">▶</span>
+          </div>
+          <!-- Submenú de Tema -->
+          <transition name="fade">
+            <div v-if="showThemeSubmenu" class="gemini-submenu" @click.stop>
+              <div class="gemini-submenu-item" :class="{ 'is-selected': !isDarkMode }" @click="isDarkMode = false; showThemeSubmenu = false">
+                <span style="display:flex; align-items:center; gap:6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                  </svg>
+                  Claro
+                </span>
+                <span v-if="!isDarkMode" class="check-mark">✓</span>
+              </div>
+              <div class="gemini-submenu-item" :class="{ 'is-selected': isDarkMode }" @click="isDarkMode = true; showThemeSubmenu = false">
+                <span style="display:flex; align-items:center; gap:6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                  Oscuro
+                </span>
+                <span v-if="isDarkMode" class="check-mark">✓</span>
+              </div>
+            </div>
+          </transition>
+        </div>
+
+        <!-- Item 3: Información del Modelo -->
+        <div class="gemini-menu-item" @click="openModelModal" @mouseenter="showThemeSubmenu = false">
+          <span class="menu-icon-svg">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+              <line x1="20" y1="9" x2="23" y2="9"></line>
+              <line x1="20" y1="14" x2="23" y2="14"></line>
+              <line x1="1" y1="9" x2="4" y2="9"></line>
+              <line x1="1" y1="14" x2="4" y2="14"></line>
+            </svg>
+          </span>
+          <span class="menu-label">Información del Modelo</span>
+        </div>
+
+        <div class="gemini-menu-divider"></div>
+
+        <!-- Item 4: Ubicación y Clima Único -->
+        <div class="gemini-menu-item location-item" @click="fetchWeather" @mouseenter="showThemeSubmenu = false" title="Clic para actualizar clima y ubicación">
+          <span class="location-dot">●</span>
+          <div class="location-text-col">
+            <span class="location-name">
+              {{ weatherData ? Math.round(weatherData.temperature) + '°C · ' : '' }}{{ weatherLocationName }}
+            </span>
+            <span class="location-sub">{{ weatherCondition.label || 'Detectado vía IP / GPS' }}</span>
+          </div>
+        </div>
+      </div>
+    </transition>
+
   </div>
 </template>
 
@@ -1057,6 +1072,25 @@ export default {
     const showLegalModal = ref(false);
     const showSuccessClearModal = ref(false);
     const settingsAnchorRef = ref(null);
+    const settingsMenuRef = ref(null);
+    const settingsMenuStyle = ref({ left: '22px', bottom: '72px' });
+
+    function toggleSettingsMenu(event) {
+      if (showSettingsMenu.value) {
+        showSettingsMenu.value = false;
+        showThemeSubmenu.value = false;
+        return;
+      }
+      const btn = event && event.currentTarget;
+      if (btn && typeof window !== 'undefined') {
+        const rect = btn.getBoundingClientRect();
+        const left = Math.max(12, Math.min(rect.left, window.innerWidth - 260));
+        const bottom = Math.max(16, window.innerHeight - rect.top + 10);
+        settingsMenuStyle.value = { left: `${left}px`, bottom: `${bottom}px` };
+      }
+      showThemeSubmenu.value = false;
+      showSettingsMenu.value = true;
+    }
     const selectedModel = ref('gemini-3.5-flash-lite');
     const configuredModel = ref('gemini-3.5-flash-lite');
     const fallbackModels = ref(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']);
@@ -1125,9 +1159,13 @@ export default {
     }
 
     function handleGlobalPointerDown(event) {
-      if (showSettingsMenu.value && settingsAnchorRef.value && !settingsAnchorRef.value.contains(event.target)) {
-        showSettingsMenu.value = false;
-        showThemeSubmenu.value = false;
+      if (showSettingsMenu.value) {
+        const clickedInsideMenu = settingsMenuRef.value && settingsMenuRef.value.contains(event.target);
+        const clickedGear = event.target && event.target.closest && event.target.closest('.settings-gear-circle-btn');
+        if (!clickedInsideMenu && !clickedGear) {
+          showSettingsMenu.value = false;
+          showThemeSubmenu.value = false;
+        }
       }
       if (showUserMenu.value && event.target && !event.target.closest('.user-profile-logged')) {
         showUserMenu.value = false;
@@ -1163,6 +1201,8 @@ export default {
     const deletingConvId = ref(null);
 
     function toggleSidebar() {
+      showSettingsMenu.value = false;
+      showThemeSubmenu.value = false;
       if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
         isMobileSidebarOpen.value = !isMobileSidebarOpen.value;
       } else {
@@ -1171,6 +1211,8 @@ export default {
     }
 
     function toggleRightPanel(tab = 'all') {
+      showSettingsMenu.value = false;
+      showThemeSubmenu.value = false;
       rightPanelTab.value = tab;
       isRightPanelOpen.value = !isRightPanelOpen.value;
     }
@@ -2458,7 +2500,7 @@ export default {
     return {
       currentUser, showGuestBanner, showLoginModal, showUserMenu, openLoginModal, dismissGuestBanner, logoutUser, goToHome,
       conversations, allConvsList, activeConversationId, currentMessages, inputMessage, isStreaming, streamingContent,
-      chatArea, selectedModel, configuredModel, fallbackModels, isFallbackActive, formatModelDisplayName, settingsAnchorRef, isCloudEnvironment, weatherData, trafficAlerts, suggestedQuestions, isDarkMode,
+      chatArea, selectedModel, configuredModel, fallbackModels, isFallbackActive, formatModelDisplayName, settingsAnchorRef, settingsMenuRef, settingsMenuStyle, toggleSettingsMenu, isCloudEnvironment, weatherData, trafficAlerts, suggestedQuestions, isDarkMode,
       showDeleteModal, showConfirmClearAllModal, isClearingHistory, convToDelete, weatherLocationName, isLocatingWeather,
       weatherCondition, fetchWeather, isSidebarCollapsed, isRightPanelOpen, rightPanelTab,
       isDeletingSingle, deletingConvId, toggleSidebar, toggleRightPanel, closeRightPanel, onSuggestionClick,

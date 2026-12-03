@@ -1942,6 +1942,45 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* TUERCA FLOTANTE (ESQUINA INFERIOR IZQUIERDA CUANDO EL HISTORIAL ESTÁ CERRADO) */
+.floating-settings-anchor {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 1900;
+  display: inline-flex;
+  align-items: center;
+}
+.floating-settings-btn {
+  background: var(--bg-panel) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+.dark-theme .floating-settings-btn {
+  background: #1e293b !important;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+@media (min-width: 1025px) {
+  .sidebar:not(.is-collapsed) ~ .floating-settings-anchor {
+    display: none !important;
+  }
+}
+@media (max-width: 1024px) {
+  .sidebar.mobile-open ~ .floating-settings-anchor {
+    display: none !important;
+  }
+  .floating-settings-anchor {
+    left: 14px;
+    bottom: 96px;
+  }
+}
+@media (max-width: 640px) {
+  .floating-settings-anchor {
+    left: 10px;
+    bottom: 84px;
+  }
+}
+
 /* SLEEK HOVER TOOLTIP PILL ("Ajustes") */
 .settings-tooltip-pill {
   position: absolute;
@@ -2105,6 +2144,10 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   gap: 2px;
   backdrop-filter: blur(12px);
   animation: popoverFadeUp 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gemini-popover-menu.gemini-popover-fixed {
+  position: fixed !important;
+  z-index: 99999 !important;
 }
 @keyframes popoverFadeUp {
   0% { opacity: 0; transform: translateY(8px) scale(0.97); }
@@ -3145,8 +3188,6 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   }
   .gemini-popover-menu {
     width: 240px;
-    bottom: 54px;
-    left: 0;
   }
 }
 
