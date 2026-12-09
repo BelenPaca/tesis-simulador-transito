@@ -3663,5 +3663,23 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   transform: translateY(-1px);
 }
 
+.sug-badge-attach {
+  display: inline-block;
+  margin-top: 5px;
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #6d28d9;
+  vertical-align: middle;
+}
+
+.dark-theme .sug-badge-attach {
+  background: rgba(167, 139, 250, 0.2);
+  color: #ddd6fe;
+}
+
 
 
