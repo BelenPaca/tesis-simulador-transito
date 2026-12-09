@@ -179,7 +179,7 @@
               </div>
               <div class="gemini-info-row">
                 <span>Orquestador Backend:</span>
-                <strong>{{ isCloudEnvironment ? 'Render Cloud (Spring Boot + Spring AI / Java 21)' : 'Spring Boot 4 + Spring AI (Java 25)' }}</strong>
+                <strong>{{ isCloudEnvironment ? 'Render Cloud (Spring Boot 4 + Spring AI / Java 25)' : 'Spring Boot 4 + Spring AI (Java 25)' }}</strong>
               </div>
               <div class="gemini-info-row">
                 <span>Motor de Embeddings:</span>
@@ -734,7 +734,7 @@
               </div>
 
               <div class="file-chip-actions">
-                <div v-if="attachedFile.status === 'uploading'" class="file-chip-spinner" title="Indexando en Qdrant..."></div>
+                <div v-if="attachedFile.status === 'uploading'" class="file-chip-spinner" title="Adjuntando documento..."></div>
                 <span v-else-if="attachedFile.status === 'success'" class="file-chip-check">✓</span>
                 <span v-else-if="attachedFile.status === 'error'" class="file-chip-error">⚠️</span>
                 <button type="button" class="file-chip-close" @click="removeAttachedFile" title="Quitar archivo">✕</button>
@@ -770,7 +770,7 @@
             <textarea
                 ref="inputTextarea"
                 v-model="inputMessage"
-                :placeholder="isUploading ? 'Indexando documento en Qdrant, por favor espera...' : 'Escribe tu pregunta sobre tránsito o adjunta un documento...'"
+                :placeholder="isUploading ? 'Adjuntando documento, espere un momento por favor...' : 'Escribe tu pregunta sobre tránsito o adjunta un documento...'"
                 @input="adjustTextareaHeight"
                 @keydown.enter.exact.prevent="!isUploading && sendMessage()"
                 :disabled="isStreaming || isUploading"
@@ -784,7 +784,7 @@
                 Enviar mensaje
               </div>
               <div class="custom-tooltip-pill tooltip-top align-right" v-else-if="isUploading">
-                Subiendo e indexando documento...
+                Adjuntando documento...
               </div>
             </div>
           </div>
@@ -2363,7 +2363,7 @@ export default {
       attachedFile.value = {
         name: file.name,
         status: 'uploading',
-        message: 'Indexando en Qdrant...'
+        message: 'Adjuntando documento...'
       };
 
       const formData = new FormData();
@@ -2382,7 +2382,7 @@ export default {
           attachedFile.value = {
             name: file.name,
             status: 'success',
-            message: `${data.chunksCount || 1} fragmentos indexados en Qdrant`
+            message: 'Documento listo para consultar'
           };
         } else {
           attachedFile.value = {
