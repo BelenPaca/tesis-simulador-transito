@@ -483,6 +483,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="survey-banner-btn"
+            @click="onSurveyLinkClick"
           >
             <span>Responder encuesta</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -1265,6 +1266,13 @@ export default {
     const SHOW_SURVEY_BANNER = true;
     const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdhkK6EXH6a6t-1qUBGkQroA1mn4ZcPFZ-7rs3Ss3XOqICh7w/viewform';
     const surveyBannerDismissed = ref(false);
+    const surveyCompletedResponses = ref(0);
+    const surveyReappearedOnce = ref(false);
+    const surveyClicked = ref(false);
+
+    function onSurveyLinkClick() {
+      surveyClicked.value = true;
+    }
     const isCloudEnvironment = computed(() => {
       if (typeof window === 'undefined') return false;
       const host = window.location.hostname;
@@ -2083,6 +2091,13 @@ export default {
               showGuestBanner.value = true;
             }
           }
+
+          // Franja temporal de encuesta (reaparece 1 sola vez al terminar la 2.ª respuesta si fue cerrada antes)
+          surveyCompletedResponses.value++;
+          if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 2 && surveyBannerDismissed.value && !surveyReappearedOnce.value && !surveyClicked.value) {
+            surveyBannerDismissed.value = false;
+            surveyReappearedOnce.value = true;
+          }
         } else {
           localMessages.value[convId].push({
             role: 'assistant',
@@ -2606,7 +2621,7 @@ export default {
       copiedMessageIdx, copyMessageText, editUserMessage,
       editingMessageIdx, editingMessageText, inplaceTextareaRef, startEditingUserMessage, cancelEditingUserMessage, adjustInplaceTextareaHeight, submitUpdatedMessage,
       retryMessage,
-      SHOW_SURVEY_BANNER, SURVEY_URL, surveyBannerDismissed,
+      SHOW_SURVEY_BANNER, SURVEY_URL, surveyBannerDismissed, onSurveyLinkClick,
       handleChatAreaHover, handleChatAreaClick,
       carrosLogo, clipIcon, robotLogo
     };
