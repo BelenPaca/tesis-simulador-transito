@@ -1358,7 +1358,7 @@ export default {
     const suggestedQuestions = [
       "¿Se permite el uso de láminas polarizadas u oscurecidas en vehículos particulares?",
       "¿Cuáles son las sanciones y pérdida de puntos por conducir con la licencia caducada?",
-      "Según los hechos de este informe pericial adjunto, ¿qué infracciones y sanciones aplican?"
+      "Según los hechos de este documento adjunto, ¿qué infracciones y sanciones aplican?"
     ];
 
     function onSuggestionClick(idx) {
