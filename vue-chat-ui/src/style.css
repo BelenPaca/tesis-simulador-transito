@@ -3807,15 +3807,6 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
     padding: 4px 10px;
     font-size: 11.5px;
   }
-  .quick-new-chat-label {
-    display: none;
-  }
-  .left-nav-stack .quick-new-chat-btn {
-    width: 32px !important;
-    min-width: 32px !important;
-    padding: 0 !important;
-    justify-content: center !important;
-  }
 }
 
 

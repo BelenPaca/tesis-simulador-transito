@@ -433,15 +433,6 @@
                 <span class="nav-pill-label">Normativa legal</span>
               </button>
             </div>
-            <div v-if="currentMessages.length > 0" class="nav-pill-wrapper">
-              <button class="nav-pill-btn quick-new-chat-btn" @click="newConversation" aria-label="Nuevo chat" title="Nuevo chat">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                <span class="nav-pill-label quick-new-chat-label">Nuevo</span>
-              </button>
-            </div>
           </div>
           <div class="mobile-brand-info" @click="goToHome" title="Ir al Inicio">
             <img :src="carrosLogo" alt="Logo" class="mobile-brand-logo" />
