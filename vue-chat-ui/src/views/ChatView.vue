@@ -1304,6 +1304,20 @@ export default {
     function dismissSurveyModal() {
       showSurveyModal.value = false;
     }
+
+    function scheduleSurveyModal(delayMs) {
+      if (!SHOW_SURVEY_BANNER || surveyModalShownOnce.value || surveyClicked.value) return;
+      if (surveyModalTimer) clearTimeout(surveyModalTimer);
+      surveyModalTimer = setTimeout(() => {
+        if (surveyClicked.value || surveyModalShownOnce.value) return;
+        if (isStreaming.value || isUploading.value || inputMessage.value.trim().length > 0) {
+          scheduleSurveyModal(6000);
+          return;
+        }
+        surveyModalShownOnce.value = true;
+        showSurveyModal.value = true;
+      }, delayMs);
+    }
     const isCloudEnvironment = computed(() => {
       if (typeof window === 'undefined') return false;
       const host = window.location.hostname;
@@ -2124,16 +2138,10 @@ export default {
             }
           }
 
-          // Franja temporal y modal centrado de encuesta (1 sola vez tras la 1.ª respuesta)
+          // Franja temporal y modal centrado de encuesta (15s tras 1.ª respuesta; no interrumpe si escribe o recibe streaming)
           surveyCompletedResponses.value++;
           if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 1 && !surveyModalShownOnce.value && !surveyClicked.value) {
-            surveyModalShownOnce.value = true;
-            if (surveyModalTimer) clearTimeout(surveyModalTimer);
-            surveyModalTimer = setTimeout(() => {
-              if (!surveyClicked.value) {
-                showSurveyModal.value = true;
-              }
-            }, 4000);
+            scheduleSurveyModal(15000);
           }
           if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 2 && surveyBannerDismissed.value && !surveyReappearedOnce.value && !surveyClicked.value) {
             surveyBannerDismissed.value = false;
