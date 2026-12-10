@@ -433,6 +433,15 @@
                 <span class="nav-pill-label">Normativa legal</span>
               </button>
             </div>
+            <div v-if="currentMessages.length > 0" class="nav-pill-wrapper">
+              <button class="nav-pill-btn quick-new-chat-btn" @click="newConversation" aria-label="Nuevo chat" title="Nuevo chat">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span class="nav-pill-label quick-new-chat-label">Nuevo</span>
+              </button>
+            </div>
           </div>
           <div class="mobile-brand-info" @click="goToHome" title="Ir al Inicio">
             <img :src="carrosLogo" alt="Logo" class="mobile-brand-logo" />
@@ -472,7 +481,30 @@
         </div>
       </div>
 
-      <div class="chat-area" ref="chatArea">
+      <!-- Franja temporal de encuesta de evaluación (cambiar SHOW_SURVEY_BANNER a false al terminar pruebas) -->
+      <div v-if="SHOW_SURVEY_BANNER && !surveyBannerDismissed" class="survey-banner">
+        <div class="survey-banner-inner">
+          <span class="survey-banner-text">
+            ¿Ya probaste <strong>TransiAI</strong>?<span class="survey-banner-extra"> Tu opinión nos ayuda a mejorar</span>
+          </span>
+          <a
+            :href="SURVEY_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="survey-banner-btn"
+          >
+            <span>Responder encuesta</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          <button class="survey-banner-close" @click="surveyBannerDismissed = true" aria-label="Ocultar aviso de encuesta" title="Ocultar">✕</button>
+        </div>
+      </div>
+
+      <div class="chat-area" ref="chatArea" @click="handleChatAreaClick" @mouseover="handleChatAreaHover">
         
         <!-- Welcome Screen -->
         <div v-if="currentMessages.length === 0 && !isStreaming" class="welcome-container" :class="{ 'chat-reset-flash': isResettingChat }">
@@ -1176,6 +1208,44 @@ export default {
       return '⚠️ **Intermitencia al procesar la respuesta:** No se pudo completar la consulta en este momento. Por favor intenta nuevamente.';
     }
 
+    function closeAllCitationPopovers() {
+      if (typeof document === 'undefined') return;
+      document.querySelectorAll('.gemini-inline-cite-wrapper.cite-open, .gemini-source-pill.cite-open').forEach((el) => {
+        el.classList.remove('cite-open');
+      });
+    }
+
+    function handleChatAreaHover(event) {
+      if (typeof window === 'undefined' || window.innerWidth <= 768) return;
+      const wrapper = event.target && event.target.closest && event.target.closest('.gemini-inline-cite-wrapper, .gemini-source-pill');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.left + 296 > window.innerWidth - 16) {
+        wrapper.classList.add('popover-align-right');
+      } else {
+        wrapper.classList.remove('popover-align-right');
+      }
+    }
+
+    function handleChatAreaClick(event) {
+      const wrapper = event.target && event.target.closest && event.target.closest('.gemini-inline-cite-wrapper, .gemini-source-pill');
+      if (!wrapper) {
+        closeAllCitationPopovers();
+        return;
+      }
+      if (event.target.closest && event.target.closest('.gemini-tooltip-popover')) {
+        return;
+      }
+      if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+        event.stopPropagation();
+        const wasOpen = wrapper.classList.contains('cite-open');
+        closeAllCitationPopovers();
+        if (!wasOpen) {
+          wrapper.classList.add('cite-open');
+        }
+      }
+    }
+
     function handleGlobalPointerDown(event) {
       if (showSettingsMenu.value) {
         const clickedInsideMenu = settingsMenuRef.value && settingsMenuRef.value.contains(event.target);
@@ -1188,6 +1258,9 @@ export default {
       if (showUserMenu.value && event.target && !event.target.closest('.user-profile-logged')) {
         showUserMenu.value = false;
       }
+      if (event.target && event.target.closest && !event.target.closest('.gemini-inline-cite-wrapper, .gemini-source-pill')) {
+        closeAllCitationPopovers();
+      }
     }
 
     function handleGlobalKeyDown(event) {
@@ -1195,8 +1268,12 @@ export default {
         showSettingsMenu.value = false;
         showThemeSubmenu.value = false;
         showUserMenu.value = false;
+        closeAllCitationPopovers();
       }
     }
+    const SHOW_SURVEY_BANNER = true;
+    const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdhkK6EXH6a6t-1qUBGkQroA1mn4ZcPFZ-7rs3Ss3XOqICh7w/viewform';
+    const surveyBannerDismissed = ref(false);
     const isCloudEnvironment = computed(() => {
       if (typeof window === 'undefined') return false;
       const host = window.location.hostname;
@@ -2538,6 +2615,8 @@ export default {
       copiedMessageIdx, copyMessageText, editUserMessage,
       editingMessageIdx, editingMessageText, inplaceTextareaRef, startEditingUserMessage, cancelEditingUserMessage, adjustInplaceTextareaHeight, submitUpdatedMessage,
       retryMessage,
+      SHOW_SURVEY_BANNER, SURVEY_URL, surveyBannerDismissed,
+      handleChatAreaHover, handleChatAreaClick,
       carrosLogo, clipIcon, robotLogo
     };
   }
