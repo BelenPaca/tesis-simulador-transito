@@ -3809,133 +3809,29 @@ textarea { flex: 1; border: none; background: transparent; resize: none; font-fa
   }
 }
 
-/* ══════════ POP-UP FLOTANTE TEMPORAL DE ENCUESTA (NO INVASIVO) ══════════ */
-.survey-toast-popup {
-  position: fixed;
-  right: 24px;
-  bottom: 96px;
-  width: 325px;
-  max-width: calc(100vw - 28px);
-  background: var(--bg-panel, #ffffff);
-  color: var(--text-primary, #1e293b);
-  border: 1px solid rgba(13, 179, 123, 0.35);
-  border-top: 3px solid #0db37b;
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(13, 179, 123, 0.12);
-  z-index: 2100;
-  box-sizing: border-box;
+/* Modal centrado sobrio de encuesta (mismo estilo de los modales propios de la app) */
+.survey-modal-box {
+  max-width: 400px;
+  width: calc(100vw - 32px);
 }
-.dark-theme .survey-toast-popup {
-  background: #1e293b;
-  border-color: rgba(52, 211, 153, 0.35);
-  border-top-color: #10b981;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-}
-.survey-toast-header {
-  display: flex;
+.btn-survey-confirm {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-.survey-toast-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 600;
   font-size: 14px;
-  color: var(--text-primary);
-}
-.survey-toast-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(13, 179, 123, 0.14);
-  color: #0db37b;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.survey-toast-close {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex-shrink: 0;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.survey-toast-close:hover {
-  background: rgba(15, 23, 42, 0.08);
-  color: var(--text-primary);
-}
-.dark-theme .survey-toast-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-.survey-toast-desc {
-  margin: 0 0 12px 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-.survey-toast-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.survey-toast-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px;
+  text-decoration: none;
   background: #0db37b;
   color: #ffffff !important;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.18s ease, transform 0.15s ease;
-}
-.survey-toast-cta:hover {
-  background: #0a9667;
-  transform: translateY(-1px);
-}
-.survey-toast-later {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
   cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 8px;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.survey-toast-later:hover {
-  color: var(--text-primary);
-  background: rgba(15, 23, 42, 0.05);
-}
-.dark-theme .survey-toast-later:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-@media (max-width: 768px) {
-  .survey-toast-popup {
-    left: 50%;
-    right: auto;
-    bottom: 98px;
-    transform: translateX(-50%);
-    width: calc(100vw - 24px);
-    max-width: 370px;
-  }
+.btn-survey-confirm:hover {
+  background: #0a9667;
+  transform: translateY(-2px);
 }
 
 

@@ -1048,42 +1048,24 @@
       </div>
     </transition>
 
-    <!-- Tarjeta Pop-up Flotante Temporal de Encuesta (no bloquea pantalla; 1 sola vez tras la 1.ª respuesta) -->
-    <transition name="pop-up">
-      <div v-if="SHOW_SURVEY_BANNER && showSurveyToast && !showGuestBanner" class="survey-toast-popup" role="dialog" aria-label="Encuesta de evaluación TransiAI">
-        <div class="survey-toast-header">
-          <div class="survey-toast-title-row">
-            <span class="survey-toast-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 11l3 3L22 4"></path>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-              </svg>
-            </span>
-            <strong>¿Qué te pareció TransiAI?</strong>
+    <!-- Modal Temporal de Encuesta (estilo sobrio idéntico al resto de la app) -->
+    <transition name="fade">
+      <div v-if="SHOW_SURVEY_BANNER && showSurveyModal" class="modal-overlay" @click.self="dismissSurveyModal">
+        <div class="modal-box survey-modal-box">
+          <h3>Evalúa tu experiencia en TransiAI</h3>
+          <p>Tu opinión toma menos de un minuto y nos ayuda en la validación académica de esta plataforma.</p>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" @click="dismissSurveyModal">Ahora no</button>
+            <a
+              :href="SURVEY_URL"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-survey-confirm"
+              @click="onSurveyLinkClick"
+            >
+              Ir a la encuesta
+            </a>
           </div>
-          <button class="survey-toast-close" @click="dismissSurveyToast" aria-label="Cerrar aviso" title="Cerrar">✕</button>
-        </div>
-        <p class="survey-toast-desc">
-          Tu opinión toma menos de 1 minuto y es clave para evaluar este proyecto de tesis.
-        </p>
-        <div class="survey-toast-actions">
-          <a
-            :href="SURVEY_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="survey-toast-cta"
-            @click="onSurveyLinkClick"
-          >
-            <span>Responder encuesta</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </a>
-          <button type="button" class="survey-toast-later" @click="dismissSurveyToast">
-            Seguir probando
-          </button>
         </div>
       </div>
     </transition>
@@ -1300,7 +1282,7 @@ export default {
         showSettingsMenu.value = false;
         showThemeSubmenu.value = false;
         showUserMenu.value = false;
-        showSurveyToast.value = false;
+        showSurveyModal.value = false;
         closeAllCitationPopovers();
       }
     }
@@ -1310,17 +1292,17 @@ export default {
     const surveyCompletedResponses = ref(0);
     const surveyReappearedOnce = ref(false);
     const surveyClicked = ref(false);
-    const showSurveyToast = ref(false);
-    const surveyToastShownOnce = ref(false);
-    let surveyToastTimer = null;
+    const showSurveyModal = ref(false);
+    const surveyModalShownOnce = ref(false);
+    let surveyModalTimer = null;
 
     function onSurveyLinkClick() {
       surveyClicked.value = true;
-      showSurveyToast.value = false;
+      showSurveyModal.value = false;
     }
 
-    function dismissSurveyToast() {
-      showSurveyToast.value = false;
+    function dismissSurveyModal() {
+      showSurveyModal.value = false;
     }
     const isCloudEnvironment = computed(() => {
       if (typeof window === 'undefined') return false;
@@ -1621,7 +1603,7 @@ export default {
     onBeforeUnmount(() => {
       document.removeEventListener('pointerdown', handleGlobalPointerDown, true);
       document.removeEventListener('keydown', handleGlobalKeyDown);
-      if (surveyToastTimer) clearTimeout(surveyToastTimer);
+      if (surveyModalTimer) clearTimeout(surveyModalTimer);
     });
 
     // ─── API FETCHING ────────────────────────────────────────────────────────
@@ -2142,16 +2124,16 @@ export default {
             }
           }
 
-          // Franja temporal y pop-up flotante de encuesta
+          // Franja temporal y modal centrado de encuesta (1 sola vez tras la 1.ª respuesta)
           surveyCompletedResponses.value++;
-          if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 1 && !surveyToastShownOnce.value && !surveyClicked.value) {
-            surveyToastShownOnce.value = true;
-            if (surveyToastTimer) clearTimeout(surveyToastTimer);
-            surveyToastTimer = setTimeout(() => {
+          if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 1 && !surveyModalShownOnce.value && !surveyClicked.value) {
+            surveyModalShownOnce.value = true;
+            if (surveyModalTimer) clearTimeout(surveyModalTimer);
+            surveyModalTimer = setTimeout(() => {
               if (!surveyClicked.value) {
-                showSurveyToast.value = true;
+                showSurveyModal.value = true;
               }
-            }, 3000);
+            }, 4000);
           }
           if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 2 && surveyBannerDismissed.value && !surveyReappearedOnce.value && !surveyClicked.value) {
             surveyBannerDismissed.value = false;
@@ -2680,7 +2662,7 @@ export default {
       copiedMessageIdx, copyMessageText, editUserMessage,
       editingMessageIdx, editingMessageText, inplaceTextareaRef, startEditingUserMessage, cancelEditingUserMessage, adjustInplaceTextareaHeight, submitUpdatedMessage,
       retryMessage,
-      SHOW_SURVEY_BANNER, SURVEY_URL, surveyBannerDismissed, showSurveyToast, onSurveyLinkClick, dismissSurveyToast,
+      SHOW_SURVEY_BANNER, SURVEY_URL, surveyBannerDismissed, showSurveyModal, onSurveyLinkClick, dismissSurveyModal,
       handleChatAreaHover, handleChatAreaClick,
       carrosLogo, clipIcon, robotLogo
     };
