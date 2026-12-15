@@ -2133,15 +2133,15 @@ export default {
           if (!currentUser.value) {
             guestResponsesCount.value++;
             localStorage.setItem('transiai_guest_count', String(guestResponsesCount.value));
-            if (guestResponsesCount.value >= 3 && !guestBannerDismissed.value) {
+            if (guestResponsesCount.value >= 4 && !guestBannerDismissed.value) {
               showGuestBanner.value = true;
             }
           }
 
-          // Franja temporal y modal centrado de encuesta (15s tras 1.ª respuesta; no interrumpe si escribe o recibe streaming)
+          // Franja temporal y modal centrado de encuesta (30s tras 3.ª respuesta; no interrumpe si escribe o recibe streaming)
           surveyCompletedResponses.value++;
-          if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 1 && !surveyModalShownOnce.value && !surveyClicked.value) {
-            scheduleSurveyModal(15000);
+          if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 3 && !surveyModalShownOnce.value && !surveyClicked.value) {
+            scheduleSurveyModal(30000);
           }
           if (SHOW_SURVEY_BANNER && surveyCompletedResponses.value === 2 && surveyBannerDismissed.value && !surveyReappearedOnce.value && !surveyClicked.value) {
             surveyBannerDismissed.value = false;
