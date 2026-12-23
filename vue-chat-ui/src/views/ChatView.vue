@@ -1286,7 +1286,7 @@ export default {
         closeAllCitationPopovers();
       }
     }
-    const SHOW_SURVEY_BANNER = true;
+    const SHOW_SURVEY_BANNER = false;
     const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdhkK6EXH6a6t-1qUBGkQroA1mn4ZcPFZ-7rs3Ss3XOqICh7w/viewform';
     const surveyBannerDismissed = ref(false);
     const surveyCompletedResponses = ref(0);
@@ -2133,7 +2133,7 @@ export default {
           if (!currentUser.value) {
             guestResponsesCount.value++;
             localStorage.setItem('transiai_guest_count', String(guestResponsesCount.value));
-            if (guestResponsesCount.value >= 4 && !guestBannerDismissed.value) {
+            if (guestResponsesCount.value >= 3 && !guestBannerDismissed.value) {
               showGuestBanner.value = true;
             }
           }
